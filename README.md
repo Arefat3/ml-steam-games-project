@@ -16,9 +16,11 @@ Can a developer's earlier releases, and especially how focused they are on a few
 Steam Games Dataset by FronkonGames on Kaggle:
 https://www.kaggle.com/datasets/fronkongames/steam-games-dataset
 
-- Version date: [fill in]
-- Download date: [fill in]
-- Rows and columns: [fill in]
+- Version date: [28.11.2026.]
+- Download date: [28.11.2026.]
+- Rows and columns: 125,855 games, 40 columns (CSV, after fixing the merged "DiscountDLC count" header)
+- Release dates: June 1997 to December 2026
+- Games with at least 100 reviews: 22,804
 
 The data is **not** stored in this repository because it is too large for GitHub. Download it from Kaggle and put the CSV in `data/raw/`.
 
