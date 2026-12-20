@@ -11,6 +11,17 @@ Every important choice goes here. When the professor asks "why did you do that?"
 | 2026-12-20 | Drop games with no developer or no gameplay genre | Keep them in histories only | Cannot build a history or place them in a genre. Keeps genre math simple. Limitation: experience is slightly undercounted | 02, section 5 |
 | 2026-12-20 | Same game under several AppIDs (same name, date and developer): keep the copy with the most reviews | Keep all copies | 68 games, 181 rows, mostly big titles. Copies would be near-duplicate targets and inflate developer experience | 01, section 4; 02, section 5 |
 | 2026-12-20 | Use the CSV, not the JSON | Use the JSON | After the header fix all values match the JSON. CSV is smaller. JSON only adds about 27,000 games from 2026, which we exclude anyway | 01, section 2 |
+| 2026-12-20 | Freeze the input: record the CSV SHA-256 and save run_info.json (versions, row counts per filter) | Re-download when needed | The public CSV changed (Kaggle v66 has 156,468 rows and a fixed header). Comparing scores across versions mixes data changes with model changes | README, 02 section 11 |
+| 2026-12-20 | One loader in src/steam_data.py that repairs only the old header and validates the file | Hard-coded fix in each notebook | A fresh download (v66) crashed at the old header fix. The loader also checks row widths, required columns, unique AppIDs, dates and counts | 01 section 1 |
+| 2026-12-20 | Treat 0 reviews as possibly missing data; never turn 0/0 into a rating or fill from recommendations | Fill from Recommendations | Among games with 100+ recommendations, the share with 0 reviews grows from about 0% (2016) to 12.6% (2024) and 54% (2025). Limitation: recent target years lose some games, likely popular ones | 01 section 5 |
+| 2026-12-20 | Describe results as prediction across release cohorts using a later snapshot, not a launch-day forecast | Claim launch-day prediction | Earlier games' review counts include reviews written after the target's release, so past_quality is retrospective | 02 section 8 |
+| 2026-12-20 | 2024 is the final test year and is not looked at before the final run | Use 2024 for exploration | The first version of the correlation check in notebook 02 included 2024; now restricted to 2023 and earlier. Disclose this | 02 section 10 |
+| 2026-12-20 | Developer suffix pattern built from the same list as the suffix set | Separate list and regex | They disagreed on AG, BV and Ltda | 02 section 6 |
+| 2026-12-20 | Adopt the review's evaluation plan: main ladder core -> + experience -> + top genre share, judged on identical games with a developer-clustered interval | Original 4-step ladder with past quality in the middle | Past quality uses later reviews, so it should not sit inside the main comparison. Paired per-game errors show the gain and its uncertainty directly | Review p. 5 |
+| 2026-12-20 | Main game features = core only (year, month, genres, developer count, age rating, play modes) | All 27 game features | Store fields (price, languages, ports, controller support, description, website) are often changed after launch, and more so for successful games, which can leak the outcome. They become a secondary experiment | 02 section 9 |
+| 2026-12-20 | Top genre share is the main focus measure; entropy only as a swap | Use both together | Spearman correlation -0.89, nearly the same information | 02 section 10 |
+| 2026-12-20 | Folds: validate 2021, 2022, 2023; test once on 2024 | Random K-fold | Older games train, newer games test. 2024 stays untouched until settings are frozen | feature_groups.json |
+| 2026-12-20 | Add has_3_prev and has_past_quality flags | Only impute | Lets models (especially Ridge, which needs imputed values) know when a value is missing | 02 section 8 |
 | 2026-12-20 | Developer names: split on commas, lowercase, remove legal suffixes (Inc, LLC, Ltd, Co...) | Split on commas only | Commas appear inside names ("Co., Ltd."), so "Inc." and "Ltd." showed up as top developers | 02, section 6 |
 | 2026-12-20 | Multi-developer games count in every listed developer's history; target features come from the first-listed developer | First developer only; average over developers | All listed studios worked on the game, but the first is usually the lead. About 7% of games affected | 02, section 7 |
 | 2026-12-20 | Gameplay genres: Action, Adventure, Casual, Simulation, Strategy, RPG, Sports, Racing, Massively Multiplayer | Also drop Casual | Others are business, software or content labels. Casual kept because Steam lists it as a genre, but it is debatable | 02, section 4 |
@@ -26,6 +37,6 @@ Every important choice goes here. When the professor asks "why did you do that?"
 - [x] Rule for games with several developers
 - [x] Rule for standardizing developer names
 - [x] Final list of gameplay genres
-- [ ] Minimum number of earlier releases for genre focus (compare 1, 2, 3 in Stage 3)
-- [ ] Test periods and training start date
+- [x] Minimum number of earlier releases for genre focus: 3 in the main analysis, 1 and 2 as checks
+- [x] Test periods: validate 2021 to 2023, test 2024. Training uses all earlier years
 - [x] Launch-time columns allowed as features

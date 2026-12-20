@@ -16,13 +16,23 @@ Can a developer's earlier releases, and especially how focused they are on a few
 Steam Games Dataset by FronkonGames on Kaggle:
 https://www.kaggle.com/datasets/fronkongames/steam-games-dataset
 
-- Version date: [28.11.2026.]
-- Download date: [28.11.2026.]
+- Version date: 28.11.2026.
+- Download date: 28.11.2026.
 - Rows and columns: 125,855 games, 40 columns (CSV, after fixing the merged "DiscountDLC count" header)
 - Release dates: June 1997 to December 2026
-- Games with at least 100 reviews: 22,804
+- Games with at least 100 reviews: 22,804 before cleaning, 20,816 after cleaning (4,624 of them with 3+ earlier releases by the same developer)
+- CSV SHA-256: `1b48008b01a799d82385d6e66ba0cb65dd477b6aa4b6c2ec8c443025ab6880ad`
 
 The data is **not** stored in this repository because it is too large for GitHub. Download it from Kaggle and put the CSV in `data/raw/`.
+
+**The public dataset changes over time.** Newer Kaggle versions have more games and a fixed header, so results will differ slightly.
+The loader (`src/steam_data.py`) reads both layouts, but to reproduce the exact numbers you need the file with the checksum above.
+Notebook 02 saves the checksum, package versions and row counts after each filter to `data/processed/run_info.json`.
+
+Files in `data/raw/`:
+
+- `games.csv` (required)
+- `games.json` (optional, about 1 GB). Notebook 01 only uses it to check that the fixed CSV header is correct, and skips that check if the file is missing.
 
 ## Setup
 
@@ -61,8 +71,8 @@ docs/
 
 ## Stages
 
-- [ ] Stage 1: load, validate and explore the data
-- [ ] Stage 2: clean data, define the target, build developer-history features
+- [x] Stage 1: load, validate and explore the data
+- [x] Stage 2: clean data, define the target, build developer-history features
 - [ ] Stage 3: chronological splits, baseline and models (Ridge, Random Forest, Gradient Boosting)
 - [ ] Stage 4: evaluation, model ladder comparison, interpretation
 - [ ] Stage 5: report and final presentation
