@@ -5,6 +5,7 @@ so the header has one name fewer than each row. Newer versions (Kaggle v66) fixe
 """
 import csv
 import hashlib
+from itertools import islice
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +20,7 @@ REQUIRED = [
     "Developers", "Publishers", "Genres", "Categories", "Screenshots",
 ]
 COUNT_COLUMNS = ["Positive", "Negative", "Recommendations", "Achievements", "DLC count"]
+SAMPLE_ROWS = 1000
 
 
 def sha256(path):
@@ -43,12 +45,17 @@ def load_games(path):
     path = Path(path)
     with open(path, encoding="utf-8", newline="") as f:
         reader = csv.reader(f)
-        header = next(reader)
-        first_rows = [next(reader) for _ in range(1000)]
+        header = next(reader, None)
+        first_rows = list(islice(reader, SAMPLE_ROWS))      # fewer rows is fine for a short file
+    if not header or not first_rows:
+        raise ValueError(f"{path.name} is empty or has a header but no data rows")
 
     columns = fix_header(header)
 
-    # every row must have exactly one value per column name, otherwise columns would shift
+    # Each row must have exactly one value per column name, otherwise columns would shift.
+    # This checks a sample (the first SAMPLE_ROWS rows), not the whole file. Later rows that are too long
+    # make pandas stop with an error. Later rows that are too short get missing values at the end:
+    # missing IDs and counts are caught below, but missing text such as Genres looks like a normal gap.
     widths = {len(row) for row in first_rows}
     if widths != {len(columns)}:
         raise ValueError(f"Unknown layout: {len(columns)} column names but rows have {sorted(widths)} values")
@@ -59,6 +66,10 @@ def load_games(path):
 
     df = pd.read_csv(path, names=columns, skiprows=1, encoding="utf-8")
 
+    for c in ["AppID"] + COUNT_COLUMNS:
+        n_bad = pd.to_numeric(df[c], errors="coerce").isna().sum()
+        if n_bad:
+            raise ValueError(f"{n_bad} missing or non-numeric values in required column '{c}'")
     if not df["AppID"].is_unique:
         raise ValueError("AppID is not unique")
     dates = pd.to_datetime(df["Release date"], format="%b %d, %Y", errors="coerce")

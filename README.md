@@ -46,6 +46,27 @@ Files in `data/raw/`:
 3. Download the dataset from Kaggle and place the CSV in `data/raw/`. Do not rename it.
 4. Open the notebooks with Jupyter or VS Code.
 
+### Package versions
+
+`requirements.txt` lists the minimum versions. scikit-learn must be at least 1.4, because our Random Forest relies on its built-in handling of missing values.
+
+Notebook 02 recorded these versions in `run_info.json` when it built the model table on 20.12.2026.:
+
+| Python | pandas | NumPy | scikit-learn |
+| --- | --- | --- | --- |
+| 3.12.2 | 3.1.1 | 2.5.5 | 1.9.1 |
+
+To match them, use Python 3.12 and run `pip install pandas==3.1.1 numpy==2.5.5 scikit-learn==1.9.1` after step 2.
+Notebooks 03 and 04 do not record their package versions. On 22.12.2026. the computer we used still had the versions above, plus matplotlib 3.11.2.
+Other versions may give slightly different numbers or fail to open our saved `.pkl` files.
+
+### Running the notebooks
+
+- Run them from the `notebooks/` folder, because the paths start with `../data/`.
+- Run them in order: 01, 02, 03, 04. Notebook 02 writes the model table, 03 trains the models and writes `predictions.pkl`, and 04 only analyses that file.
+- To run 04 alone, you need our `data/processed/predictions.pkl`. It is not in git, so ask us for it or create it with 02 and 03.
+- Check the CSV checksum above first. With a different file, 02 and 03 replace the saved results with different numbers, so keep a copy of `data/processed/`.
+
 ## Folder structure
 
 ```
