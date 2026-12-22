@@ -73,6 +73,6 @@ docs/
 
 - [x] Stage 1: load, validate and explore the data
 - [x] Stage 2: clean data, define the target, build developer-history features
-- [ ] Stage 3: chronological splits, baseline and models (Ridge, Random Forest, Gradient Boosting)
-- [ ] Stage 4: evaluation, model ladder comparison, interpretation
+- [x] Stage 3: chronological splits, baseline and models (Ridge, Decision Tree, Random Forest, Gradient Boosting)
+- [x] Stage 4: evaluation, model ladder comparison, interpretation
 - [ ] Stage 5: report and final presentation
